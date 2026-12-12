@@ -493,7 +493,18 @@ $$(".media").forEach(m => {
       v.load(); start(v);
     }, 4000);
   };
-  const play = () => cards.forEach((c, i) => { const v = $("video", c); if (!v) return; if (seen && i === cur){ if (v.paused) start(v); } else { clearTimeout(v._wd); v._tries = 0; v.pause(); } });
+  /* Dec 11: while a stack is on screen, the next slide's video quietly loads its opening in the background,
+     so it's ready when you swipe to it. Only one slide ahead, so phones aren't overloaded. */
+  const warm = v => {
+    if (!v.getAttribute("src") && v.dataset.src) v.src = v.dataset.src;
+    if (v.preload !== "auto") v.preload = "auto";
+    if (v.readyState === 0 && v.networkState !== 2) v.load();
+  };
+  const play = () => cards.forEach((c, i) => {
+    const v = $("video", c); if (!v) return;
+    if (seen && i === cur){ if (v.paused) start(v); }
+    else { clearTimeout(v._wd); v._tries = 0; v.pause(); if (seen && i === cur + 1) warm(v); }
+  });
   const go = i => { cur = Math.max(0, Math.min(n - 1, i)); lay(); };
   prev.addEventListener("click", () => go(cur + (dir() === 1 ? -1 : 1)));
   next.addEventListener("click", () => go(cur - (dir() === 1 ? -1 : 1)));
