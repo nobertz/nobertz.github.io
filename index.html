@@ -483,6 +483,7 @@ $$(".media").forEach(m => {
      and tried again quietly (up to twice). Tapping the front card also starts it (helps in Low Power Mode).
      No play button: Nathan didn't want one. Don't unload videos' src on phones: that stopped them all playing. */
   const start = v => {
+    if (!v.getAttribute("src") && v.dataset.src) v.src = v.dataset.src;
     v.muted = true; v.playsInline = true;
     const p = v.play(); if (p) p.catch(() => {});
     clearTimeout(v._wd);
@@ -508,7 +509,18 @@ $$(".media").forEach(m => {
     else { const c = e.target.closest(".card"); if (c && +c.dataset.i !== cur) go(+c.dataset.i); }
   });
   deck.addEventListener("click", e => { const c = e.target.closest(".card"), v = c && $("video", c); if (v && c === cards[cur] && v.paused) start(v); });
-  decks.push({deck, lay, setSeen: v => { seen = v; play(); }});
+  /* Dec 11 (Nathan's idea): on phones, a stack more than about a screen away lets go of its videos so they
+     stop holding the phone's few video slots; they come back once the stack is within a screen again, well
+     before it's half on screen and plays. The stack you're looking at is never touched. */
+  const near = isNear => cards.forEach(c => {
+    const v = $("video", c); if (!v) return;
+    if (!isNear && v.getAttribute("src")){
+      clearTimeout(v._wd); v._tries = 0; v.pause();
+      v.dataset.src = v.getAttribute("src"); v.removeAttribute("src"); v.load();
+      const vp = v.previousElementSibling; if (vp && vp.classList.contains("vp")) vp.classList.remove("gone");
+    } else if (isNear && !v.getAttribute("src") && v.dataset.src) v.src = v.dataset.src;
+  });
+  decks.push({deck, lay, near, setSeen: v => { seen = v; play(); }});
   lay();
 });
 narrow.addEventListener("change", () => decks.forEach(d => d.lay()));
@@ -526,6 +538,10 @@ addEventListener("scroll", () => { clearTimeout(revT); revT = setTimeout(sweepRe
 addEventListener("load", () => setTimeout(sweepReveal, 300));
 const vis = new IntersectionObserver(es => es.forEach(e => { const d = decks.find(x => x.deck === e.target); if (d) d.setSeen(e.isIntersecting); }), {threshold:.5});
 decks.forEach(d => vis.observe(d.deck));
+if (matchMedia("(hover:none),(max-width:820px)").matches){
+  const far = new IntersectionObserver(es => es.forEach(e => { const d = decks.find(x => x.deck === e.target); if (d) d.near(e.isIntersecting); }), {rootMargin: "100% 0px 100% 0px"});
+  decks.forEach(d => far.observe(d.deck));
+}
 
 /* light that follows the pointer on glass */
 document.addEventListener("pointermove", e => {
