@@ -110,7 +110,10 @@ h3{margin:0 0 16px;font-size:clamp(32px,3.8vw,46px);line-height:1.05;letter-spac
 .card.lb .screen{background:#000}
 /* Dec 11: the still frame sits on top of each video until it's actually playing, so iPhone never shows a
    black box while a video loads (videos are preload="none"). It also gives the card its shape before playing. */
-.screen .vp{position:absolute;inset:0;z-index:1;transition:opacity .3s}.screen .vp.gone{opacity:0}.card.lb .screen img,.card.lb .screen video{object-fit:contain}
+.screen .vp{position:absolute;inset:0;z-index:1;transition:opacity .3s}.screen .vp.gone{opacity:0}
+/* play badge: only shows if the phone refused to start the video by itself (e.g. Low Power Mode); tap the card */
+.screen .tp{position:absolute;left:50%;top:50%;z-index:2;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(20,24,34,.55);border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transform:scale(.85);transition:opacity .25s,transform .25s;pointer-events:none}
+.card.tap .screen .tp{opacity:1;transform:none}.card.lb .screen img,.card.lb .screen video{object-fit:contain}
 
 .ph-slot{display:grid;justify-items:center;gap:12px;color:var(--mute);font-size:14px;text-align:center;padding:16px}
 .ph-slot span:first-child{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;border:1px solid var(--line);background:rgba(255,255,255,.05)}
@@ -350,7 +353,7 @@ function slideHTML(src, i, p){
   } else {
     const s = esc(src);
     inner = /\.(mp4|webm|mov)$/i.test(src)
-      ? `<img class="vp" src="${esc(src.replace(/\.\w+$/, ".jpg"))}" alt="" decoding="async" draggable="false"><video src="${s}" poster="${esc(src.replace(/\.\w+$/, ".jpg"))}" muted loop playsinline preload="none" aria-label="${esc(p.name)} demo"></video>`
+      ? `<img class="vp" src="${esc(src.replace(/\.\w+$/, ".jpg"))}" alt="" decoding="async" draggable="false"><span class="tp" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span><video src="${s}" data-src="${s}" poster="${esc(src.replace(/\.\w+$/, ".jpg"))}" muted loop playsinline preload="none" aria-label="${esc(p.name)} demo"></video>`
       : `<img src="${s}" alt="${esc(p.name)} screenshot ${i+1}" decoding="async" draggable="false">`;
   }
   return `<div class="card glass sheen" data-i="${i}"><div class="screen">${inner}</div></div>`;
@@ -416,7 +419,7 @@ $$(".screen video").forEach(v => {
   v.addEventListener("loadedmetadata", () => fit(v), {once:true});
   /* hide the still frame only once real frames are showing */
   const vp = v.previousElementSibling;
-  if (vp && vp.classList.contains("vp")) v.addEventListener("timeupdate", function once(){ if (v.currentTime > 0){ vp.classList.add("gone"); v.removeEventListener("timeupdate", once); } });
+  if (vp && vp.classList.contains("vp")) v.addEventListener("timeupdate", () => { if (v.currentTime > 0 && !vp.classList.contains("gone")){ vp.classList.add("gone"); v.closest(".card").classList.remove("tap"); } });
 });
 /* missing images become blank placeholders */
 $$(".ico img").forEach(im => im.addEventListener("error", () => im.remove(), {once:true}));
@@ -427,7 +430,7 @@ pfimg.addEventListener("load", markPf); pfimg.addEventListener("error", markPf);
 /* stacked carousels: front slide, upcoming slides trail off tilted behind it
    (away from the text); the one you just passed tucks behind on the other side */
 const narrow = matchMedia("(max-width: 820px)");
-const decks = [];
+const decks = [], VTOUCH = matchMedia("(hover:none),(max-width:820px)").matches;
 $$(".media").forEach(m => {
   const deck = $(".deck", m), cards = $$(".card", deck), dots = $$(".dots button", m), n = cards.length;
   const prev = $(".arw.p", m), next = $(".arw.n", m), flip = !!m.closest(".flip");
@@ -479,7 +482,28 @@ $$(".media").forEach(m => {
     prev.setAttribute("aria-label", lStep > 0 ? "Next" : "Previous"); next.setAttribute("aria-label", lStep > 0 ? "Previous" : "Next");
     play();
   };
-  const play = () => cards.forEach((c, i) => { const v = $("video", c); if (!v) return; if (seen && i === cur) v.play().catch(() => {}); else v.pause(); });
+  /* Dec 11: iPhones only keep a few videos ready at once, and in Low Power Mode won't start them by
+     themselves. So on phones a video that isn't showing is let go (it reloads from cache when it comes back),
+     a video that hasn't started after 6s is reloaded once, and if the phone refuses to start it, a play badge
+     shows and tapping the card starts it. */
+  const release = v => {
+    if (!v.paused) v.pause();
+    if (VTOUCH && v.getAttribute("src")){
+      v.removeAttribute("src"); v.load();
+      const vp = v.previousElementSibling; if (vp && vp.classList.contains("vp")) vp.classList.remove("gone");
+    }
+    clearTimeout(v._wd); v._wd = 0; v.closest(".card").classList.remove("tap");
+  };
+  const start = (v, card, retried) => {
+    if (!v.getAttribute("src")) v.src = v.dataset.src;
+    const p = v.play(); if (p) p.then(() => card.classList.remove("tap")).catch(() => card.classList.add("tap"));
+    if (!v._wd) v._wd = setTimeout(() => {
+      v._wd = 0;
+      if (v.currentTime > 0 || !seen || cards[cur] !== card) return;
+      if (!retried){ v.load(); start(v, card, true); } else card.classList.add("tap");
+    }, 6000);
+  };
+  const play = () => cards.forEach((c, i) => { const v = $("video", c); if (!v) return; if (seen && i === cur){ if (v.paused) start(v, c); } else release(v); });
   const go = i => { cur = Math.max(0, Math.min(n - 1, i)); lay(); };
   prev.addEventListener("click", () => go(cur + (dir() === 1 ? -1 : 1)));
   next.addEventListener("click", () => go(cur - (dir() === 1 ? -1 : 1)));
@@ -494,6 +518,7 @@ $$(".media").forEach(m => {
     if (Math.abs(dx) > 36) go(cur + (dx * dir() < 0 ? 1 : -1));
     else { const c = e.target.closest(".card"); if (c && +c.dataset.i !== cur) go(+c.dataset.i); }
   });
+  deck.addEventListener("click", e => { const c = e.target.closest(".card"), v = c && $("video", c); if (v && c === cards[cur] && v.paused) start(v, c, true); });
   decks.push({deck, lay, setSeen: v => { seen = v; play(); }});
   lay();
 });
