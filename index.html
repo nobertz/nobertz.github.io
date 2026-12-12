@@ -191,6 +191,11 @@ html.intro .hero h1.rv,html.intro .hero .lede.rv{opacity:0}
 
 /* about */
 .about{border-radius:36px;padding:clamp(28px,5vw,64px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
+/* Dec 11: section headers stand out (Nathan picked "bigger, still chrome, light line"; no animation) */
+.hd{font-weight:800;background:linear-gradient(100deg,#ffffff 0%,#dfe5f0 35%,#ffffff 50%,#9aa6bd 75%,#e9edf5 100%);background-size:220% 100%;background-position:35% 0;-webkit-background-clip:text;background-clip:text;color:transparent}
+h2.hd{font-size:clamp(46px,7vw,88px);letter-spacing:-.045em}
+.grp.hd{font-size:clamp(40px,5.4vw,66px);letter-spacing:-.04em}
+.hd::after{content:"";display:block;height:2px;width:min(180px,40%);margin:clamp(14px,1.6vw,20px) auto 0;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(214,222,238,.85),transparent)}
 .about h2{text-align:left;margin-bottom:20px}
 .about p{margin:0 0 16px;color:#c9d0dc;max-width:60ch}
 .about .btn{margin-top:10px}
@@ -268,7 +273,7 @@ html{scroll-behavior:auto}
 
 <section id="work" class="band">
 <div class="wrap">
-<h2 class="rv">Things I've built</h2>
+<h2 class="rv hd">Things I've built</h2>
 <div id="projects"></div>
 </div>
 </section>
@@ -357,7 +362,7 @@ function slideHTML(src, i, p){
   return `<div class="card glass sheen" data-i="${i}"><div class="screen">${inner}</div></div>`;
 }
 
-$("#projects").innerHTML = PROJECTS.map((p, k) => `${p.group ? `<h3 class="grp rv">${esc(p.group)}</h3>` : ""}
+$("#projects").innerHTML = PROJECTS.map((p, k) => `${p.group ? `<h3 class="grp hd rv">${esc(p.group)}</h3>` : ""}
 <article class="proj${k % 2 ? " flip" : ""}" id="p-${slug(p.name)}">
   <div class="txt rv">
     <p class="kind">${esc(p.kind)}</p>
