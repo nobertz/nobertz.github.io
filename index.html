@@ -48,8 +48,6 @@ img,video{max-width:100%;display:block}
 .top a{text-decoration:none;font-size:15px;font-weight:500;padding:9px 14px;border-radius:999px;white-space:nowrap}
 .top a:hover{background:rgba(255,255,255,.1)}
 .top .mk{font-weight:700;letter-spacing:-.02em;padding:9px 12px}
-.top .li{display:inline-flex;align-items:center;gap:5px}
-.top .li svg{width:13px;height:13px;opacity:.75}
 a:focus-visible,button:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
 
 /* hero */
@@ -142,10 +140,11 @@ h1{position:relative;z-index:2}
 .silk{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;pointer-events:none}
 html.intro .hero h1.rv,html.intro .hero .lede.rv{opacity:0}
 /* the row spans the whole screen. It's pinned to the screen edges with margins (not centred) because iPhone Safari
-   won't centre a box wider than its column and pushed the whole hero right (Dec 10). Its sides fade to transparent:
-   a long fade that covers where the set of icons starts repeating. */
-.ribbon{width:100vw;max-width:none;flex:none;overflow:hidden;overflow:clip;padding:8px 0 28px;margin:-6px 0 -14px;align-self:flex-start;margin-left:calc(50% - 50vw);--fd:30%;-webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.18) 6%,#000 var(--fd),#000 calc(100% - var(--fd)),rgba(0,0,0,.18) 94%,transparent);mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.18) 6%,#000 var(--fd),#000 calc(100% - var(--fd)),rgba(0,0,0,.18) 94%,transparent)}
-@media (max-width:600px){.ribbon{--fd:17%}}
+   won't centre a box wider than its column and pushed the whole hero right (Dec 10). Its sides fade to transparent,
+   sized to one set of icons (Dec 11): about one set shows fully and the repeats fade out, so a wide screen doesn't
+   show the row repeating. The sizes are set from the script (--fa, --fb). */
+.ribbon{width:100vw;max-width:none;flex:none;overflow:hidden;overflow:clip;padding:8px 0 28px;margin:-6px 0 -14px;align-self:flex-start;margin-left:calc(50% - 50vw);--fa:240px;--fb:260px;-webkit-mask-image:var(--fm);mask-image:var(--fm);--fm:linear-gradient(90deg,transparent calc(50% - var(--fa) - var(--fb)),rgba(0,0,0,.35) calc(50% - var(--fa) - var(--fb) * .45),#000 calc(50% - var(--fa)),#000 calc(50% + var(--fa)),rgba(0,0,0,.35) calc(50% + var(--fa) + var(--fb) * .45),transparent calc(50% + var(--fa) + var(--fb)))}
+
 .track{display:flex;gap:18px;width:max-content;will-change:transform}
 .ribbon .rb-i{position:relative;flex:none;display:block;width:var(--rs);height:var(--rs);border-radius:24%;padding:4px;opacity:0;transition:opacity .7s,transform .3s cubic-bezier(.2,.7,.2,1)}
 .ribbon.on .rb-i,.ribbon .rb-i.now{opacity:1}
@@ -198,7 +197,6 @@ footer a{color:var(--ink)}
 .about{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:600px){
-.top .nl{display:none}
 .proj .ico,.proj.flip .ico{left:-30px;right:auto;bottom:-28px}
 .hero{padding-top:100px}
 .hero{--rs:52px}
@@ -233,7 +231,6 @@ html{scroll-behavior:auto}
 <a class="mk" href="#top">NR</a>
 <a class="nl" href="#work">Projects</a>
 <a class="nl" href="#about">About</a>
-<a class="li" id="liTop" href="#" target="_blank" rel="noopener">LinkedIn <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
 </header>
 
 <main id="top">
@@ -323,7 +320,7 @@ const ICON = {
   out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M9 7h8v8"/></svg>'
 };
 
-["liTop","liHero","liAbout","liFoot"].forEach(id => $("#"+id).href = LINKEDIN);
+["liHero","liAbout","liFoot"].forEach(id => $("#"+id).href = LINKEDIN);
 
 function slideHTML(src, i, p){
   let inner;
@@ -604,6 +601,9 @@ const build = () => {
   if (!copies) track.innerHTML = item(PROJECTS[0], 0, false);
   const a = track.firstElementChild; S = a.offsetWidth; gap = parseFloat(getComputedStyle(track).columnGap) || 0;
   setW = N * (S + gap);
+  /* fade: fully visible across one set of icons, then fading out over about half a set, kept inside the screen */
+  const W = rib.clientWidth, fa = Math.min(setW * .46, W / 2 - 40), fb = Math.max(36, Math.min(setW * .55, W / 2 - fa));
+  rib.style.setProperty("--fa", fa.toFixed(0) + "px"); rib.style.setProperty("--fb", fb.toFixed(0) + "px");
   const need = Math.ceil(rib.clientWidth / setW) + 2;
   if (need === copies) return;
   copies = need;
