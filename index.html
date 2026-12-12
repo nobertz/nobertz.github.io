@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en" class="js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nathan Roberts Builds</title>
+<meta name="claude:search" content="A personal portfolio site showcasing apps, tools and games built with AI. On load, app icons flow out of the profile photo in a neat line, float around the photo and name in 3D, then spin in a loose ring before settling into a row; tap a drifting icon row or scroll to swipe through each project's screen recordings. Dark titanium background with slowly flowing silky light and frosted liquid-glass panels, like an Apple product page.">
+<meta name="description" content="Nathan's Portfolio of apps, games and tools built with AI.">
+<meta name="theme-color" content="#0b0d12">
+<script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("intro")}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  personal showcase: calm, premium, a little playful in motion
+   IDEA   an Apple product page on a sheet of dark titanium, every control made of liquid glass
+   PICTURE a slow drifting titanium S-curve behind everything; each project is a glass phone you swipe
+   COLOUR titanium black #0b0d12, steel #8e9ab3, frost white, one icy blue #9cc0ff for light
+   TYPE   SF Pro on Apple devices, Inter elsewhere
+   LAYOUT centred hero (name, photo, line), then projects alternating left/right, About card, footer; phone stacks media over text */
+:root{color-scheme:dark;--bg:#0b0d12;--ink:#eef1f7;--mute:#9aa3b5;--steel:#8e9ab3;--ice:#9cc0ff;--line:rgba(255,255,255,.16);--font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img,video{max-width:100%;display:block}
+.band{padding-block:clamp(48px,7vw,110px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1140px;margin:0 auto}
+
+/* titanium background */
+.bg{position:fixed;inset:0;z-index:-3;overflow:hidden;background:radial-gradient(120% 80% at 80% 0%,#1a2030 0%,#0b0d12 55%),#0b0d12}
+.drift{position:absolute;inset:-12% -10%;will-change:transform}
+.drift svg{width:100%;height:100%;display:block;transform-origin:50% 50%;will-change:transform;animation:sway 10s ease-in-out infinite alternate}
+.grain{position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.10;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 2.2 -1.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.sweep{position:fixed;top:-20vh;left:-60vw;width:220vw;height:140vh;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(170,195,255,.07) 48%,rgba(220,232,255,.12) 50%,rgba(170,195,255,.07) 52%,transparent 58%);will-change:transform}
+@keyframes sway{from{transform:translate3d(-5%,1%,0) rotate(-6deg) scale(1.08)}to{transform:translate3d(5%,-2%,0) rotate(6deg) scale(1.08)}}
+
+/* liquid glass */
+.glass{position:relative;isolation:isolate;background:linear-gradient(150deg,rgba(255,255,255,.15),rgba(255,255,255,.04) 45%,rgba(255,255,255,.07));-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.07),0 18px 40px rgba(0,0,0,.38)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(260px circle at var(--mx,30%) var(--my,0%),rgba(255,255,255,.16),transparent 65%)}
+.sheen{overflow:hidden}
+.sheen::after{content:"";position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translateX(-120%)}
+.in .sheen::after,.sheen.in::after{animation:shine 1.4s .25s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes shine{to{transform:translateX(120%)}}
+
+/* nav */
+.top{position:fixed;top:max(12px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;width:max-content;max-width:calc(100% - 24px)}
+.top a{text-decoration:none;font-size:15px;font-weight:500;padding:9px 14px;border-radius:999px;white-space:nowrap}
+.top a:hover{background:rgba(255,255,255,.1)}
+.top .mk{font-weight:700;letter-spacing:-.02em;padding:9px 12px}
+.top .li{display:inline-flex;align-items:center;gap:5px}
+.top .li svg{width:13px;height:13px;opacity:.75}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+
+/* hero */
+.hero{min-height:min(100svh,940px);display:grid;place-items:center;text-align:center;padding-top:120px}
+.hero .wrap{display:flex;flex-direction:column;align-items:center;gap:26px;width:100%}
+.pf-wrap{perspective:900px}
+.pf{width:clamp(140px,18vw,184px);aspect-ratio:1;border-radius:50%;padding:8px;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.pf .ph{position:relative;isolation:isolate;width:100%;height:100%;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#3a4357,#151a25 70%)}
+.pf img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover}
+.pf .ini{font-size:clamp(40px,5vw,54px);font-weight:600;letter-spacing:-.03em;color:rgba(255,255,255,.75)}
+.pf.has .ini{display:none}
+.pf:not(.has) img{display:none}
+.float{animation:float 7s ease-in-out infinite}
+@keyframes float{50%{translate:0 -8px}}
+h1{margin:0;font-size:clamp(46px,8.4vw,104px);line-height:1;font-weight:700;letter-spacing:-.045em;text-wrap:balance;background:linear-gradient(100deg,#ffffff 0%,#dfe5f0 35%,#ffffff 50%,#9aa6bd 75%,#e9edf5 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:metal 9s ease-in-out infinite}
+@keyframes metal{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.lede{margin:0;max-width:34ch;font-size:clamp(18px,2vw,21px);color:#c9d0dc;text-wrap:balance}
+.cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font:600 16px var(--font);text-decoration:none;color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn.pri{background:rgba(255,255,255,.94);color:#0b0d12;border:0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.btn.pri:hover{background:#fff}
+.btn.off{color:var(--mute);cursor:default}
+.btn svg{width:18px;height:18px}
+.cue{margin-top:18px;width:30px;height:48px;border-radius:999px;display:grid;justify-items:center;padding-top:9px}
+.cue i{width:4px;height:10px;border-radius:4px;background:#fff;animation:cue 2s ease-in-out infinite}
+@keyframes cue{0%{opacity:0;transform:translateY(-3px)}40%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+
+/* projects */
+h2{margin:0 0 clamp(36px,6vw,80px);font-size:clamp(34px,4.6vw,54px);line-height:1.05;letter-spacing:-.035em;font-weight:700;text-align:center}
+.proj{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(36px,7vw,110px);margin-bottom:clamp(80px,12vw,160px)}
+.proj:last-child{margin-bottom:0}
+.proj.flip .txt{order:2}
+.txt{max-width:460px;justify-self:end}
+.proj.flip .txt{justify-self:start}
+.kind{margin:0 0 10px;font-size:15px;font-weight:500;color:var(--ice)}
+h3{margin:0 0 16px;font-size:clamp(32px,3.8vw,46px);line-height:1.05;letter-spacing:-.035em;font-weight:700}
+.desc{margin:0 0 24px;color:#c9d0dc}
+.desc:has(+.desc){margin-bottom:12px}
+.grp{margin:clamp(40px,5vw,48px) 0 clamp(36px,6vw,72px);text-align:center;font-size:clamp(30px,3.8vw,44px);line-height:1.05;font-weight:700;letter-spacing:-.03em;color:#fff}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 24px;padding:0;list-style:none}
+.stats li{padding:10px 16px;border-radius:16px;font-size:14px;color:var(--mute)}
+.stats b{display:block;font-size:22px;line-height:1.1;color:var(--ink);letter-spacing:-.02em}
+.media{display:flex;flex-direction:column;align-items:center;gap:30px;justify-self:start;padding-left:48px}
+.proj.flip .media{justify-self:end;padding-left:0;padding-right:48px}
+.stage{position:relative;perspective:1300px}
+.deck{position:relative;transform-style:preserve-3d;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.deck:active{cursor:grabbing}
+.deck.phone{width:clamp(190px,23vw,276px);aspect-ratio:9/19.5}
+.deck.page{width:clamp(230px,29vw,350px);aspect-ratio:4/5}
+.card{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:44px;padding:8px;transition:transform .75s cubic-bezier(.2,.75,.2,1),opacity .75s,width .5s,height .5s,left .5s,top .5s}
+.card.flat{border-radius:22px}
+.card.flat .screen{border-radius:15px}
+.deck.page .card{border-radius:22px}
+.screen{position:relative;height:100%;border-radius:36px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(165deg,#1d2333,#0e1119 70%)}
+.deck.page .screen{border-radius:15px}
+.screen::after{content:"";position:absolute;inset:0;background:#05070b;opacity:var(--dim,0);transition:opacity .75s;pointer-events:none}
+.screen img,.screen video{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.card.lb .screen{background:#000}.card.lb .screen img,.card.lb .screen video{object-fit:contain}
+
+.ph-slot{display:grid;justify-items:center;gap:12px;color:var(--mute);font-size:14px;text-align:center;padding:16px}
+.ph-slot span:first-child{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;border:1px solid var(--line);background:rgba(255,255,255,.05)}
+.ph-slot svg{width:26px;height:26px;opacity:.8}
+.ctrl{display:flex;align-items:center;gap:8px}
+.arw{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer;padding:0}
+.arw svg{width:20px;height:20px}
+.arw[disabled]{opacity:.35;pointer-events:none}
+.ico{--s:clamp(108px,12vw,144px);position:absolute;bottom:-36px;width:var(--s);height:var(--s);min-width:var(--s);min-height:var(--s);max-width:var(--s);max-height:var(--s);box-sizing:border-box;flex:none;border-radius:24%;padding:6px;z-index:30;transform:translateZ(0);backface-visibility:hidden}
+.ico img{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);border-radius:20%;object-fit:cover;display:block}
+.proj .ico{left:-62px}
+.proj.flip .ico{left:auto;right:-62px}
+.dots{display:flex;gap:2px}
+.dots button{width:26px;height:26px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.dots button i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3);transition:all .3s}
+.dots button[aria-current=true] i{width:20px;border-radius:4px;background:#fff}
+
+/* intro (Dec 10, v5): icons flow out of the photo in a line, float round the photo and name in 3D, spin in a loose ring, then line up as a drifting row */
+.hero{position:relative;--rs:64px}
+h1{position:relative;z-index:2}
+.swirl{position:absolute;inset:0;pointer-events:none}
+.swirl svg{position:absolute;left:0;top:0;z-index:-1;overflow:visible}
+/* the flying icons are solid tiles (Dec 10): a front, a titanium back, and a rounded metal edge built from thin
+   slices between them, so they look like real objects with thickness when they turn. Faces darken as they turn away. */
+.swirl .fly{position:absolute;left:0;top:0;width:var(--rs);height:var(--rs);transform-style:preserve-3d;will-change:transform;--th:calc(var(--rs) * .13)}
+.fly .fc,.fly .bk{position:absolute;inset:0;border-radius:24%;padding:4px;opacity:var(--o,1);-webkit-backface-visibility:hidden;backface-visibility:hidden;border:1px solid var(--line);background:linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.06) 45%,rgba(255,255,255,.1)),#2c3343;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 18px rgba(0,0,0,.35);transform:translateZ(calc(var(--th) / 2))}
+.fly .bk{transform:rotateY(180deg) translateZ(calc(var(--th) / 2));background:linear-gradient(150deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 48%,rgba(255,255,255,.18)),#5d6679}
+.fly .bk img{opacity:.3;filter:saturate(.4)}
+.fly .fc::after,.fly .bk::after{content:"";position:absolute;inset:-1px;border-radius:inherit;background:#05070b;opacity:var(--sh,0);pointer-events:none}
+.fly .ed{position:absolute;inset:0;border-radius:24%;opacity:var(--o,1);transform:translateZ(calc(var(--th) * var(--k)));background:linear-gradient(150deg,hsl(220 14% calc(var(--l) + 14%)),hsl(220 12% var(--l)) 55%,hsl(220 14% calc(var(--l) + 8%)))}
+.fly img,.rb-i img{width:100%;height:100%;border-radius:20%;object-fit:cover;pointer-events:none}
+.silk{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;pointer-events:none}
+html.intro .hero h1.rv,html.intro .hero .lede.rv{opacity:0}
+/* the row spans the whole screen. It's pinned to the screen edges with margins (not centred) because iPhone Safari
+   won't centre a box wider than its column and pushed the whole hero right (Dec 10). Its sides fade to transparent:
+   a long fade that covers where the set of icons starts repeating. */
+.ribbon{width:100vw;max-width:none;flex:none;overflow:hidden;overflow:clip;padding:8px 0 28px;margin:-6px 0 -14px;align-self:flex-start;margin-left:calc(50% - 50vw);--fd:30%;-webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.18) 6%,#000 var(--fd),#000 calc(100% - var(--fd)),rgba(0,0,0,.18) 94%,transparent);mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.18) 6%,#000 var(--fd),#000 calc(100% - var(--fd)),rgba(0,0,0,.18) 94%,transparent)}
+@media (max-width:600px){.ribbon{--fd:17%}}
+.track{display:flex;gap:18px;width:max-content;will-change:transform}
+.ribbon .rb-i{position:relative;flex:none;display:block;width:var(--rs);height:var(--rs);border-radius:24%;padding:4px;opacity:0;transition:opacity .7s,transform .3s cubic-bezier(.2,.7,.2,1)}
+.ribbon.on .rb-i,.ribbon .rb-i.now{opacity:1}
+.ribbon .rb-i.now{transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.rb-i span{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font-size:12px;font-weight:500;line-height:1.2;color:#dfe5f0;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none}
+.rb-i:hover span,.rb-i:focus-visible span{opacity:1}
+/* the photo's glow while the icons come out: a soft light behind it that only fades (cheap to animate) */
+.pf-wrap{position:relative}
+.pglow{position:absolute;inset:-34%;border-radius:50%;background:radial-gradient(closest-side,rgba(156,192,255,.5),rgba(156,192,255,.16) 60%,transparent);opacity:0;pointer-events:none;will-change:opacity,transform}
+/* phones and touch screens (Dec 10): smoothness first. The name's moving chrome shine repainted the whole
+   headline every frame, so it holds still there; glass blurs a little less. */
+@media (hover:none),(max-width:820px){
+  h1{animation:none;background-position:35% 0}
+  .glass{-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+}
+.rb-i:hover{transform:translateY(-3px) scale(1.06)}
+.ribbon .rb-i{box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.07),0 8px 18px rgba(0,0,0,.35)}
+/* tapping an icon in the row: the project glows when you land on it */
+.stage::before{content:"";position:absolute;inset:-14% -34%;border-radius:50%;background:radial-gradient(closest-side,rgba(156,192,255,.34),transparent);opacity:0;pointer-events:none;z-index:-1}
+.ping .stage::before{animation:ping 1.9s ease-out}
+.ping .ico{animation:ring 1.3s ease-out 2}
+.ping h3{animation:glowtxt 1.9s ease-out}
+@keyframes ping{25%{opacity:1}100%{opacity:0}}
+@keyframes ring{0%{box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 0 0 0 rgba(156,192,255,.8)}100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 0 0 24px rgba(156,192,255,0)}}
+@keyframes glowtxt{30%{text-shadow:0 0 26px rgba(156,192,255,.85)}}
+
+/* about */
+.about{border-radius:36px;padding:clamp(28px,5vw,64px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
+.about h2{text-align:left;margin-bottom:20px}
+.about p{margin:0 0 16px;color:#c9d0dc;max-width:60ch}
+.about .btn{margin-top:10px}
+.how{margin:0;padding:0;list-style:none;display:grid;gap:12px;align-content:center}
+.how li{padding:18px 20px;border-radius:22px}
+.how b{display:block;font-size:17px;margin-bottom:2px}
+.how span{font-size:15px;color:var(--mute)}
+footer{text-align:center;color:var(--mute);font-size:15px;padding-bottom:max(40px,env(safe-area-inset-bottom,0px))}
+footer a{color:var(--ink)}
+
+/* reveal */
+.js .rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+.js .rv.d1{transition-delay:.12s}.js .rv.d2{transition-delay:.24s}.js .rv.d3{transition-delay:.36s}.js .rv.d4{transition-delay:.48s}
+
+@media(max-width:820px){
+.proj,.proj.flip{grid-template-columns:minmax(0,1fr);gap:44px}
+.proj .media,.proj.flip .media{order:1;justify-self:center;padding:0}
+.stage{left:-11%}
+.proj .txt,.proj.flip .txt{order:2;justify-self:center;text-align:center;max-width:520px}
+.stats{justify-content:center}
+.about{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+.top .nl{display:none}
+.proj .ico,.proj.flip .ico{left:-30px;right:auto;bottom:-28px}
+.hero{padding-top:100px}
+.hero{--rs:52px}
+.track{gap:12px}
+}
+@media(prefers-reduced-motion:reduce){
+*,*::before,*::after{animation:none!important;transition:none!important}
+.js .rv{opacity:1;transform:none}
+html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="drift" id="drift">
+<svg viewBox="0 0 1000 1600" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9d3ea"/><stop offset=".5" stop-color="#6f7c99"/><stop offset="1" stop-color="#d7def0"/></linearGradient>
+<radialGradient id="g2" cx=".85" cy=".1" r=".6"><stop offset="0" stop-color="#2f6bff" stop-opacity=".22"/><stop offset="1" stop-color="#2f6bff" stop-opacity="0"/></radialGradient>
+<filter id="b1" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="70"/></filter>
+<filter id="b2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+<filter id="b3" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="40"/></filter>
+</defs>
+<rect width="1000" height="1600" fill="url(#g2)"/>
+<path d="M60 -80 C 120 240, 420 330, 700 520 S 1020 940, 820 1160 S 280 1360, 120 1700" fill="none" stroke="url(#g1)" stroke-width="300" opacity=".26" filter="url(#b1)"/>
+<path d="M150 -80 C 200 220, 470 320, 740 500 S 1060 930, 860 1150 S 330 1360, 170 1700" fill="none" stroke="#060709" stroke-width="210" opacity=".75" filter="url(#b3)"/>
+<path d="M-20 -60 C 50 250, 360 350, 640 540 S 950 950, 760 1170 S 230 1380, 70 1700" fill="none" stroke="#bfcae4" stroke-width="26" opacity=".30" filter="url(#b2)"/>
+</svg></div></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="sweep" id="sweep" aria-hidden="true"></div>
+
+<header class="top glass" aria-label="Site">
+<a class="mk" href="#top">NR</a>
+<a class="nl" href="#work">Projects</a>
+<a class="nl" href="#about">About</a>
+<a class="li" id="liTop" href="#" target="_blank" rel="noopener">LinkedIn <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+</header>
+
+<main id="top">
+<section class="hero band">
+<div class="wrap">
+<div class="pf-wrap rv"><div class="float"><div class="pf glass" id="pf"><div class="ph"><img id="pfimg" src="assets/profile.jpg" alt="Nathan Roberts"><span class="ini">NR</span></div></div></div></div>
+<h1 class="rv d1">Nathan Roberts Builds</h1>
+<div class="swirl" id="swirl" aria-hidden="true"></div>
+<p class="lede rv d2">I build apps, tools and games with AI; made to solve everyday problems.</p>
+<nav class="ribbon" id="ribbon" aria-label="Jump to a project"><div class="track" id="track"></div></nav>
+<div class="cta rv d3"><a class="btn pri" href="#work">See what I've built</a><a class="btn glass" id="liHero" href="#" target="_blank" rel="noopener">Connect on LinkedIn</a></div>
+<a class="cue glass rv d4" href="#work" aria-label="Scroll to projects"><i></i></a>
+</div>
+</section>
+
+<section id="work" class="band">
+<div class="wrap">
+<h2 class="rv">Things I've built</h2>
+<div id="projects"></div>
+</div>
+</section>
+
+<section id="about" class="band">
+<div class="wrap">
+<div class="about glass sheen rv">
+<div>
+<h2>About me</h2>
+<p>I'm Nathan. I work in sales, and I spend tons of my free time building with AI. Everything here started with a problem I wanted to fix: poor sales tools, lack of habit tracking, better game nights, etc.</p>
+<p>I've always looked for out-of-the-box ways to solve everyday problems, and AI lets me turn those ideas into killer apps. Instead of leaving projects half-finished, I keep tweaking them until they're great.</p>
+<a class="btn pri" id="liAbout" href="#" target="_blank" rel="noopener">Connect with me on LinkedIn</a>
+</div>
+<ul class="how">
+<li class="glass"><b>Find a problem</b><span>Every project begins as a real bottleneck or annoyance in my own life.</span></li>
+<li class="glass"><b>Co-build with AI</b><span>I brainstorm, plan, and build with Claude, then deploy on GitHub.</span></li>
+<li class="glass"><b>Improve and iterate</b><span>Rough drafts aren't enough. I keep working until it looks and feels great.</span></li>
+</ul>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="band">
+<p>Nathan Roberts &middot; <a id="liFoot" href="#" target="_blank" rel="noopener">LinkedIn</a></p>
+</footer>
+
+<script>
+{
+/* ===== Edit your projects here =====
+   icon:  path to a square app icon (missing files show a blank glass square)
+   media: one entry per slide: a path like "assets/streaks/1.mp4" (video) or
+          "assets/streaks/2.jpg" (image). "video" or "" show a blank
+          screen-recording or screenshot placeholder
+   link:  {href, label}; leave href out for a "coming soon" button       */
+const LINKEDIN = "https://www.linkedin.com/in/nathan-s-roberts/";
+const PROJECTS = [
+  {name:"Map Master", kind:"All-in-one sales prospecting map", icon:"assets/icons/map-master.png", frame:"phone",
+   desc:"My all-in-one daily sales CRM tool for prospecting, target list tracking, mapping, and note-keeping. Built because HubSpot had no prospect mapping feature, and I disliked wasting time on separate, siloed off sales tools.\n\nSearch using Google's API to target businesses, pin them by vertical, log calls/visits, and follow up seamlessly between phone or computer.",
+   media:["assets/mapmaster/1.mp4","assets/mapmaster/3.mp4","assets/mapmaster/4.mp4","assets/mapmaster/0.jpg","assets/mapmaster/5.mp4"], link:{label:"Demo coming soon"}},
+  {name:"Streaks", kind:"Habit tracker for phone", icon:"assets/icons/streaks.png", frame:"phone",
+   desc:"My daily habit tracker that actually keeps me accountable. Every morning, my phone locks down completely until I check on my habits in the app. Tracks my habit history and progress, big life goals, to-do checklist, and bucket list items I'd like to accomplish.\n\nEven includes a Duolingo-type fireball companion to keep me on track!",
+   media:["assets/streaks/1.mp4","assets/streaks/2.mp4","assets/streaks/4.mp4","assets/streaks/3.mp4","assets/streaks/5.mp4"], link:{href:"https://nobertz.github.io/streaks/streaks.html", label:"Try Streaks"}},
+  {group:"For Fun", name:"Mario Party Mobile", kind:"Pass-and-Play Mario Party", icon:"assets/icons/mario-party.png", frame:"phone",
+   desc:"A Mario Party knockoff built for road trips, long waits, and anywhere you don't have a console handy.\n\nPass the phone to roll the dice, race across a game board, and battle in chaotic mini-games to earn coins. Use those coins to buy Stars and steal them from your friends\u2014whoever has the most Stars at the end wins!",
+   media:["assets/marioparty/1.mp4","assets/marioparty/2.mp4","assets/marioparty/3.mp4"], link:{href:"https://nobertz.github.io/Mario_Party_Mobile/", label:"Play Mario Party Mobile"}},
+  {name:"Codewords", kind:"Codenames-style party game", icon:"assets/icons/codewords.png", frame:"phone",
+   desc:"A Codenames-style game for game night. Two teams try to find their secret words on a grid screen casted to the TV from their Spymaster. Guess your team's words first, and avoid the instant-loss Assassin!",
+   media:["assets/codewords/1.mp4","assets/codewords/2.mp4"], link:{href:"https://claude.ai/artifact/PnLmesjrgvRxZRr6QsooGZ", label:"Play Codewords"}},
+  {name:"Caveman Poetry", kind:"Poetry for Neanderthals-style party game", icon:"assets/icons/caveman-poetry.png", frame:"phone",
+   desc:"A Charades-style game for rowdy game nights. Get your teammates to guess your secret word... BUT, you can only use one-syllable words like a caveman. If you slip up and use a big word, the other team bonks you with an inflatable club!",
+   media:["assets/caveman/2.mp4","assets/caveman/4.mp4","assets/caveman/3.mp4"], link:{href:"https://claude.ai/artifact/LtVCMZd554YS2nJ4oYjAjj", label:"Play Caveman Poetry"}},
+  {name:"Covenant Colors", kind:"Etsy shop", icon:"assets/icons/covenant-colors.png", frame:"page",
+   desc:"Using assistance from AI tools, I've created best-selling printable packets on Etsy. The #1 bestseller is a printable General Conference activity bundle made for families with young children that includes coloring pages, mazes, games and note-taking pages.",
+   stats:[["132","sales"],["4.6 \u2605","from 9 reviews"]],
+   media:["assets/covenant/1.jpg","assets/covenant/3.mp4","assets/covenant/2.jpg","assets/covenant/4.jpg"], link:{href:"https://www.etsy.com/shop/CovenantColors", label:"Visit the shop"}}
+];
+
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug = n => String(n).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ICON = {
+  video:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg>',
+  image:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>',
+  prev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>',
+  out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M9 7h8v8"/></svg>'
+};
+
+["liTop","liHero","liAbout","liFoot"].forEach(id => $("#"+id).href = LINKEDIN);
+
+function slideHTML(src, i, p){
+  let inner;
+  if (!src || src === "video"){
+    const vid = src === "video";
+    const label = p.frame === "page" ? "Page preview " + (i+1) : vid ? "Screen recording" : "Screenshot " + (p.media.slice(0, i + 1).filter(x => !x).length);
+    inner = `<div class="ph-slot"><span>${vid ? ICON.video : ICON.image}</span><span>${label}</span></div>`;
+  } else {
+    const s = esc(src);
+    inner = /\.(mp4|webm|mov)$/i.test(src)
+      ? `<video src="${s}" poster="${esc(src.replace(/\.\w+$/, ".jpg"))}" muted loop playsinline preload="metadata" aria-label="${esc(p.name)} demo"></video>`
+      : `<img src="${s}" alt="${esc(p.name)} screenshot ${i+1}" decoding="async" draggable="false">`;
+  }
+  return `<div class="card glass sheen" data-i="${i}"><div class="screen">${inner}</div></div>`;
+}
+
+$("#projects").innerHTML = PROJECTS.map((p, k) => `${p.group ? `<h3 class="grp rv">${esc(p.group)}</h3>` : ""}
+<article class="proj${k % 2 ? " flip" : ""}" id="p-${slug(p.name)}">
+  <div class="txt rv">
+    <p class="kind">${esc(p.kind)}</p>
+    <h3>${esc(p.name)}</h3>
+    ${p.desc.split(/\n\n+/).map(t => `<p class="desc">${esc(t)}</p>`).join("")}
+    ${p.stats ? `<ul class="stats">${p.stats.map(s => `<li class="glass"><b>${esc(s[0])}</b>${esc(s[1])}</li>`).join("")}</ul>` : ""}
+    ${p.link.href
+      ? `<a class="btn glass" href="${esc(p.link.href)}" target="_blank" rel="noopener">${esc(p.link.label)} ${ICON.out}</a>`
+      : `<span class="btn glass off" aria-disabled="true">${esc(p.link.label)}</span>`}
+  </div>
+  <div class="media rv d1">
+    <div class="stage">
+      <div class="deck ${p.frame}" tabindex="0" role="group" aria-roledescription="carousel" aria-label="${esc(p.name)} photos and videos, swipe to see more">${p.media.map((m, i) => slideHTML(m, i, p)).join("")}</div>
+      <div class="ico glass"><img src="${esc(p.icon)}" alt="${esc(p.name)} app icon" draggable="false"></div>
+    </div>
+    <div class="ctrl">
+      <button class="arw p glass" aria-label="Previous">${ICON.prev}</button>
+      <div class="dots">${p.media.map((_, i) => `<button aria-label="Show item ${i+1}"><i></i></button>`).join("")}</div>
+      <button class="arw n glass" aria-label="Next">${ICON.next}</button>
+    </div>
+  </div>
+</article>`).join("");
+
+/* each frame takes the shape of its own picture or video, sitting on the stack's bottom edge */
+const fitted = [];
+const fit = el => {
+  const w = el.naturalWidth || el.videoWidth, h = el.naturalHeight || el.videoHeight; if (!w || !h) return;
+  if (!fitted.includes(el)) fitted.push(el);
+  const card = el.closest(".card"), deck = card.parentElement, dw = deck.clientWidth, box = dw / Math.max(1, deck.clientHeight), r = w / h;
+  let cw = Math.min(1, r / box) * 100, ch = Math.min(1, box / r) * 100, left = (100 - cw) / 2;
+  const flat = Math.abs(r - 9 / 19.5) / (9 / 19.5) > .15; /* Dec 10: widened from 8% so top-trimmed phone videos keep phone frames */
+  /* in a phone stack, wide videos and screenshots get a bigger box that grows away from the text */
+  if (flat && deck.classList.contains("phone")){
+    const away = (card.closest(".flip") && !matchMedia("(max-width: 820px)").matches) ? -1 : 1;
+    const rc = deck.getBoundingClientRect(), narrow = matchMedia("(max-width: 820px)").matches;
+    /* very wide media (over 2:1, like a landscape game board) may grow further; on phones it spans the screen */
+    const span = r > 2 && narrow;
+    const side = (away === 1 ? innerWidth - rc.left : rc.right) - 12, room = span ? innerWidth - 24 : side;
+    const g = Math.max(1, Math.min(span ? 9 : r > 2 ? 2.8 : r > 1 ? 1.8 : 1.15, room / dw));
+    cw *= g; ch *= g; left = span ? (12 - rc.left) / dw * 100 : away === 1 ? 0 : 100 - cw;
+    /* very wide media keeps its size but sits in a taller box with black bars, like a widescreen movie */
+    if (r > 2){
+      cw *= .8; /* Dec 10: Nathan asked for this box smaller, same shape */
+      if (span) cw = Math.min(cw, 430 / dw * 100); /* mid-width screens: no bigger than on a computer */
+      ch = Math.min(100, cw * dw / 100 / 1.2 / Math.max(1, deck.clientHeight) * 100);
+      left = span ? ((innerWidth - cw / 100 * dw) / 2 - rc.left) / dw * 100 : away === 1 ? 0 : 100 - cw;
+    }
+  }
+  card.classList.toggle("lb", r > 2 && deck.classList.contains("phone"));
+  Object.assign(card.style, {width: cw + "%", height: ch + "%", left: left + "%", top: (100 - ch) + "%"});
+  requestAnimationFrame(() => { const x = decks.find(o => o.deck === deck); if (x) x.lay(); }); /* sizes changed: re-place the stack */
+  card.classList.toggle("flat", flat);
+};
+addEventListener("resize", () => { fitted.forEach(fit); decks.forEach(d => d.lay()); });
+$$(".screen img").forEach(im => im.complete ? fit(im) : im.addEventListener("load", () => fit(im), {once:true}));
+$$(".screen video").forEach(v => v.addEventListener("loadedmetadata", () => fit(v), {once:true}));
+/* missing images become blank placeholders */
+$$(".ico img").forEach(im => im.addEventListener("error", () => im.remove(), {once:true}));
+const pfimg = $("#pfimg"), pf = $("#pf");
+const markPf = () => pf.classList.toggle("has", pfimg.naturalWidth > 0);
+pfimg.addEventListener("load", markPf); pfimg.addEventListener("error", markPf); markPf();
+
+/* stacked carousels: front slide, upcoming slides trail off tilted behind it
+   (away from the text); the one you just passed tucks behind on the other side */
+const narrow = matchMedia("(max-width: 820px)");
+const decks = [];
+$$(".media").forEach(m => {
+  const deck = $(".deck", m), cards = $$(".card", deck), dots = $$(".dots button", m), n = cards.length;
+  const prev = $(".arw.p", m), next = $(".arw.n", m), flip = !!m.closest(".flip");
+  let cur = 0, seen = false;
+  const dir = () => (flip && !narrow.matches) ? -1 : 1;
+  const lay = () => {
+    const s = dir(), step = narrow.matches ? 26 : 36, back = narrow.matches ? 24 : 32;
+    /* place behind slides by their real edges (in % of the stack width), so a strip always shows
+       beside the front slide even when the two are different sizes; kept on screen */
+    const dw = deck.clientWidth || 1, rc = deck.getBoundingClientRect();
+    const geo = c => { const l = parseFloat(c.style.left), w = parseFloat(c.style.width); return {l: isNaN(l) ? 0 : l, w: isNaN(w) ? 100 : w}; };
+    const F = geo(cards[cur]), lo = (8 - rc.left) / dw * 100, hi = (innerWidth - 8 - rc.left) / dw * 100;
+    const shift = (c, d) => {
+      const B = geo(c); let L;
+      if (d > 0){
+        let strip = step * d;
+        if (B.w > F.w + 5) strip = Math.max(strip, .6 * B.w + step * (d - 1)); /* bigger slide behind: show most of it */
+        L = s === 1 ? F.l + F.w + strip - B.w : F.l - strip;
+      } else {
+        const k = Math.min(-d, 2);
+        L = s === 1 ? F.l - back * k : F.l + F.w + back * k - B.w;
+      }
+      if (B.w < hi - lo) L = Math.min(Math.max(L, lo), hi - B.w);
+      return L - B.l;
+    };
+    cards.forEach((c, i) => {
+      const d = i - cur, a = Math.abs(d);
+      let t, op = 1, dim = 0;
+      if (d === 0) t = "translate3d(0,0,0)";
+      else if (d > 0){
+        t = `translate3d(${(shift(c, d) * dw / 100).toFixed(1)}px,${d * 2}%,${-120 * d}px) rotateY(${-s * 22}deg) rotateZ(${s * d * 3}deg) scale(${1 - .06 * d})`;
+        op = d > 2 ? 0 : 1; dim = Math.min(.55, .22 * d);
+      } else {
+        const k = Math.min(a, 2);
+        t = `translate3d(${(shift(c, d) * dw / 100).toFixed(1)}px,${k * 2}%,${-140 * k}px) rotateY(${s * 22}deg) rotateZ(${-s * 3 * k}deg) scale(${1 - .07 * k})`;
+        op = a > 1 ? 0 : 1; dim = .45;
+      }
+      c.style.transform = t;
+      c.style.opacity = op;
+      c.style.zIndex = 20 - a - (d < 0 ? 5 : 0);
+      c.style.setProperty("--dim", dim);
+      c.style.pointerEvents = op ? "auto" : "none";
+      c.setAttribute("aria-hidden", d ? "true" : "false");
+    });
+    dots.forEach((dt, j) => dt.setAttribute("aria-current", j === cur));
+    /* each arrow brings forward the picture on its own side of the stack */
+    const lStep = s === 1 ? -1 : 1, ok = i => i >= 0 && i < n;
+    prev.disabled = !ok(cur + lStep); next.disabled = !ok(cur - lStep);
+    prev.setAttribute("aria-label", lStep > 0 ? "Next" : "Previous"); next.setAttribute("aria-label", lStep > 0 ? "Previous" : "Next");
+    play();
+  };
+  const play = () => cards.forEach((c, i) => { const v = $("video", c); if (!v) return; if (seen && i === cur) v.play().catch(() => {}); else v.pause(); });
+  const go = i => { cur = Math.max(0, Math.min(n - 1, i)); lay(); };
+  prev.addEventListener("click", () => go(cur + (dir() === 1 ? -1 : 1)));
+  next.addEventListener("click", () => go(cur - (dir() === 1 ? -1 : 1)));
+  dots.forEach((dt, j) => dt.addEventListener("click", () => go(j)));
+  deck.addEventListener("keydown", e => { if (e.key === "ArrowLeft"){ e.preventDefault(); prev.click(); } if (e.key === "ArrowRight"){ e.preventDefault(); next.click(); } });
+  let sx = null;
+  deck.addEventListener("pointerdown", e => { sx = e.clientX; });
+  deck.addEventListener("pointercancel", () => { sx = null; });
+  deck.addEventListener("pointerup", e => {
+    if (sx === null) return;
+    const dx = e.clientX - sx; sx = null;
+    if (Math.abs(dx) > 36) go(cur + (dx * dir() < 0 ? 1 : -1));
+    else { const c = e.target.closest(".card"); if (c && +c.dataset.i !== cur) go(+c.dataset.i); }
+  });
+  decks.push({deck, lay, setSeen: v => { seen = v; play(); }});
+  lay();
+});
+narrow.addEventListener("change", () => decks.forEach(d => d.lay()));
+
+/* reveal on scroll, videos play only when on screen */
+const show = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("in"); show.unobserve(e.target); } }), {threshold:.15, rootMargin:"0px 0px -5% 0px"});
+$$(".rv").forEach(el => show.observe(el));
+const vis = new IntersectionObserver(es => es.forEach(e => { const d = decks.find(x => x.deck === e.target); if (d) d.setSeen(e.isIntersecting); }), {threshold:.5});
+decks.forEach(d => vis.observe(d.deck));
+
+/* light that follows the pointer on glass */
+document.addEventListener("pointermove", e => {
+  const g = e.target.closest && e.target.closest(".glass");
+  if (!g) return;
+  const r = g.getBoundingClientRect();
+  g.style.setProperty("--mx", (e.clientX - r.left) + "px");
+  g.style.setProperty("--my", (e.clientY - r.top) + "px");
+}, {passive:true});
+
+if (!reduce){
+  /* profile photo tilts toward the pointer */
+  addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse") return;
+    const r = pf.getBoundingClientRect();
+    /* off screen: sit flat (the distance to a scrolled-away photo used to flip it upside down) */
+    if (r.bottom < 0 || r.top > innerHeight){ pf.style.transform = ""; return; }
+    const cl = v => Math.max(-1, Math.min(1, v));
+    const x = cl((e.clientX - (r.left + r.width / 2)) / innerWidth), y = cl((e.clientY - (r.top + r.height / 2)) / innerHeight);
+    pf.style.transform = `rotateY(${(x * 22).toFixed(2)}deg) rotateX(${(-y * 22).toFixed(2)}deg)`;
+    pf.style.setProperty("--mx", (50 + x * 80) + "%"); pf.style.setProperty("--my", (30 + y * 80) + "%");
+  }, {passive:true});
+
+  /* band of light sweeps across the titanium as you scroll */
+  const sweep = $("#sweep"), drift = $("#drift");
+  let ticking = false;
+  const onScroll = () => {
+    const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    const p = scrollY / max;
+    sweep.style.transform = `translate3d(${(p * 90 - 45).toFixed(2)}vw,0,0)`;
+    drift.style.transform = `translate3d(0,${(-p * 8).toFixed(2)}%,0)`;
+    ticking = false;
+  };
+  addEventListener("scroll", () => { if (!ticking){ ticking = true; requestAnimationFrame(onScroll); } }, {passive:true});
+  onScroll();
+}
+/* ===== Intro (Dec 10, v2): the app icons grow out of the profile photo, circle the photo and name in 3D
+   (glass backs show as they pass behind), the name blurs into focus, then the icons settle into the
+   drifting row under the one-liner. The titanium background flows harder during the intro. ===== */
+{
+const hero = $(".hero"), h1 = $("h1"), lede = $(".lede"), rib = $("#ribbon"), track = $("#track"), swirl = $("#swirl"), N = PROJECTS.length, TAU = Math.PI * 2;
+const cl01 = v => Math.max(0, Math.min(1, v));
+const ease = v => v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2;
+const out3 = v => 1 - Math.pow(1 - v, 3);
+const back = v => 1 + 1.9 * Math.pow(v - 1, 3) + .9 * Math.pow(v - 1, 2);   /* lands with a tiny overshoot */
+const skipIntro = reduce || scrollY > innerHeight * .4;
+
+/* --- flowing light in the titanium (WebGL): bands of silvery light that fold and slide like silk.
+       Strong and fast while the intro plays, then a slow, faint shimmer. --- */
+const silk = {end: skipIntro ? -1e9 : null, start: skipIntro ? 0 : null};
+{
+  const cv = document.createElement("canvas"); cv.className = "silk"; cv.setAttribute("aria-hidden", "true");
+  const gl = cv.getContext("webgl", {antialias: false, alpha: false, depth: false, powerPreference: "low-power"});
+  if (gl){
+    $(".bg").appendChild(cv);
+    const vs = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
+    const fs = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 R;uniform float T,I;
+float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){return .62*n(p)+.38*n(p*2.03+7.1);}
+void main(){
+  vec2 p=(gl_FragCoord.xy-.5*R)/max(R.x,R.y)*1.6;
+  float tm=mod(T,200.);
+  vec2 q=vec2(fb(p*.8+vec2(0.,tm*.10)),fb(p*.8+vec2(4.3,-tm*.08)));
+  vec2 w=p+.9*(q-.5);
+  float s=w.x*.9+w.y*1.1+.35*sin(w.x*1.3+tm*.27)+.3*fb(w*1.1-tm*.06);
+  float v=.5+.5*sin(s*2.+tm*.38);
+  float core=smoothstep(.6,.98,v);
+  float edge=smoothstep(.52,.6,v)*(1.-smoothstep(.6,.7,v));
+  vec3 hue=.5+.5*cos(6.283*(v*2.5+vec3(0.,.33,.67))+tm*.2);
+  vec3 c=vec3(.74,.80,.95)*core*(.55+.55*fb(w*.7+tm*.04))+hue*edge*.2;
+  gl_FragColor=vec4(c*I,1.);
+}`;
+    const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
+    if (gl.getProgramParameter(pr, gl.LINK_STATUS)){
+      gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      const uR = gl.getUniformLocation(pr, "R"), uT = gl.getUniformLocation(pr, "T"), uI = gl.getUniformLocation(pr, "I");
+      const size = () => {
+        const f = innerWidth <= 820 ? .38 : .5, w = Math.round(innerWidth * f), h = Math.round(innerHeight * f);
+        if (Math.abs(w - cv.width) > 2 || Math.abs(h - cv.height) > 40){ cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
+      };
+      size(); addEventListener("resize", size);
+      const start = performance.now(); let T = 7, last = start, drawn = 0;
+      const env = now => {
+        const up = silk.start === null ? 0 : silk.start === 0 ? 1 : cl01((now - silk.start) / 700);
+        const down = silk.end === null ? 1 : 1 - ease(cl01((now - silk.end) / 2200));
+        return up * down;
+      };
+      const frame = now => {
+        const k = env(now), dt = Math.min(.05, (now - last) / 1000); last = now;
+        T += dt * (.16 + 1.05 * k);
+        if (k > .001 || now - drawn > 33){   /* calm: about 30 frames a second is plenty */
+          gl.uniform2f(uR, cv.width, cv.height); gl.uniform1f(uT, T); gl.uniform1f(uI, .17 + .5 * k);
+          gl.drawArrays(gl.TRIANGLES, 0, 3); drawn = now;
+        }
+        if (!reduce) requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    } else cv.remove();
+  }
+}
+
+/* the row: enough copies of the six icons to loop seamlessly across any screen; copy 2 is the one screen readers and Tab use */
+let S = 64, gap = 18, setW = 1, copies = 0, x = 0, v = 0;
+const item = (p, i, main) => `<a class="rb-i glass" href="#p-${slug(p.name)}" data-i="${i}"${main ? ` aria-label="Jump to ${esc(p.name)}"` : ` tabindex="-1" aria-hidden="true"`}><img src="${esc(p.icon)}" alt="" draggable="false"><span>${esc(p.name)}</span></a>`;
+let rowEls = [];
+const place = () => { const m = ((x % setW) + setW) % setW - setW; track.style.transform = `translate3d(${m.toFixed(2)}px,0,0)`; };
+let phase = skipIntro ? "fly" : "wait";
+const build = () => {
+  if (!copies) track.innerHTML = item(PROJECTS[0], 0, false);
+  const a = track.firstElementChild; S = a.offsetWidth; gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+  setW = N * (S + gap);
+  const need = Math.ceil(rib.clientWidth / setW) + 2;
+  if (need === copies) return;
+  copies = need;
+  track.innerHTML = Array.from({length: copies}, (_, c) => PROJECTS.map((p, i) => item(p, i, c === 1)).join("")).join("");
+  rowEls = [...track.children];
+  if (phase === "done") $$(".rb-i", track).forEach(el => el.classList.add("now"));
+};
+build();
+/* start with one full set of six centred on screen: that's where the circling icons land */
+x = rib.clientWidth / 2 - setW - (setW - gap) / 2; place();
+const pickSlots = () => {
+  const rr = rib.getBoundingClientRect(), mid = rr.left + rr.width / 2, els = $$(".rb-i", track);
+  return PROJECTS.map((_, i) => {
+    const want = mid + (i - (N - 1) / 2) * (S + gap); let best = null, bd = 1e9;
+    els.forEach(el => { if (+el.dataset.i !== i) return; const r = el.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - want); if (d < bd){ bd = d; best = el; } });
+    return best;
+  });
+};
+const slots = pickSlots();
+
+/* tap an icon: glide down to that project, which glows when you arrive */
+track.addEventListener("click", e => {
+  const a = e.target.closest(".rb-i"); if (!a) return;
+  e.preventDefault(); finish();
+  const art = $(a.getAttribute("href")); if (!art) return;
+  art.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: narrow.matches ? "start" : "center"});
+  let pinged = false;
+  const ping = () => { if (pinged) return; pinged = true; art.classList.remove("ping"); void art.offsetWidth; art.classList.add("ping"); setTimeout(() => art.classList.remove("ping"), 2700); };
+  if ("onscrollend" in window) addEventListener("scrollend", ping, {once: true});
+  setTimeout(ping, 1100);
+});
+
+/* hovering (mouse) or tabbing into the row pauses it */
+let hold = false, focus = false, visible = true, running = false;
+rib.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hold = true; });
+rib.addEventListener("pointerleave", () => { hold = false; });
+rib.addEventListener("focusin", e => {
+  focus = true;
+  const rr = rib.getBoundingClientRect(), r = e.target.getBoundingClientRect();
+  if (r.left < rr.left + 40 || r.right > rr.right - 40){ x += (rr.left + rr.width / 2) - (r.left + r.width / 2); place(); }
+});
+rib.addEventListener("focusout", () => { focus = false; });
+
+/* --- the intro, in four acts (Dec 10, v5):
+   1. one by one, each icon slides out from behind the photo at the same spot (its right edge) and rides a neat,
+      evenly spaced line round the front of the photo, like a tilted ring, so you see every icon on its own
+   2. on the far side each one peels off into its own slow, uneven float: some come close to the camera,
+      others float far behind. Their speeds are tuned so they're evenly spread by act 3
+   3. they drift gently into a loose circle round the photo (each a little off the line), which speeds up, then slows
+   4. they ease one by one into the row
+   Each act blends into the next (smootherstep weights), so nothing ever jerks. --- */
+const fly = [];
+/* SPEED: how fast the whole intro plays (Dec 11: Nathan asked for slightly faster; 1 = the Dec 10 timing, ~10s) */
+const SPEED = 1.15;
+let tI = 0, lastI = 0, wantSkip = false, words = [];
+const pfEl = $("#pf"), pfWrap = $(".pf-wrap");
+const smoother = v => v * v * v * (v * (v * 6 - 15) + 10);
+const mix = (a, b, w) => a + (b - a) * w;
+/* timing scales with the number of apps, so adding apps doesn't make the intro much longer */
+const GAP = Math.min(.3, 1.9 / N), BORN = i => .35 + GAP * i;     /* one icon out every GAP seconds */
+const KY = .4;                                                     /* the line's ring: height = KY x width */
+const TH_S = Math.PI * 1.5 + .3, TH_E = Math.PI * 3 + .35;         /* from behind the photo's top right, round the front, to the left */
+/* arc-length table, so icons move along the ring at an even pace and stay evenly spaced */
+const ARCT = (() => { const a = [0]; for (let k = 1; k <= 3200; k++){ const th = (k - .5) * .004; a.push(a[k - 1] + .004 * Math.hypot(Math.sin(th), KY * Math.cos(th))); } return a; })();
+const arcOf = th => { const k = th / .004, j = Math.min(3199, Math.floor(k)); return mix(ARCT[j], ARCT[j + 1], k - j); };
+const thOf = len => { let lo = 0, hi = 3200; while (hi - lo > 1){ const m = (lo + hi) >> 1; if (ARCT[m] < len) lo = m; else hi = m; } return (lo + (len - ARCT[lo]) / (ARCT[hi] - ARCT[lo])) * .004; };
+const A_S = arcOf(TH_S), A_E = arcOf(TH_E);
+const V_LINE = Math.min(2.8, .62 / GAP);                           /* speed along the ring, in ring-widths per second */
+const LINE = (A_E - A_S) / V_LINE, FREE = 1.3;                    /* ride the line, then drift into the float */
+const TP = i => BORN(i) + LINE;                                   /* when each icon peels off the line */
+const T1 = TP(N - 1) + 1.3;                                       /* they start joining the circle */
+const JN = 1.5, JS = .07;                                         /* joining: length, stagger */
+const UP0 = T1 + .35, UP1 = T1 + 1.6, DN0 = T1 + 2.2, DN1 = T1 + 3.7, WF = 5.8, WE = .4;
+let L0 = T1 + 3.25, LD = 1.7, LS = .1;                           /* landing: start, length, stagger */
+/* each icon's float, and its small offsets from the perfect circle */
+const P = PROJECTS.map((_, i) => ({
+  ra: .22 + .1 * Math.sin(i * 3.1), rf: .8 + .35 * Math.cos(i * 1.3), rp: i * 2.1,
+  dd: i * 1.7 + .6, df: .7 + .25 * Math.sin(i * 2.7), dp: i * 2.9,
+  bob: 10 + 8 * Math.sin(i * 1.1),
+  jt: .09 * Math.sin(i * 3.3 + .7), jr: .07 * Math.sin(i * 2.7 + 1), jy: .13 * Math.sin(i * 1.9 + .3), js: .05 * Math.cos(i * 2.3)
+}));
+/* each float's speed: the first icons out float a little faster, the last a little slower, so they spread round the photo */
+P.forEach((q, i) => { q.w = N > 1 ? mix(1.7, 1.05, i / (N - 1)) : 1.3; });
+const W0 = P.reduce((a, q) => a + q.w, 0) / N;
+const wob = (q, t) => .45 * Math.sin(.8 * t + q.rp);
+/* a float's wobble, breathing, depth and turning ease in over 1.8s after it leaves the line, so it never doubles back */
+const easeIn = (i, t) => smoother(cl01((t - TP(i)) / 1.8));
+const floatTh = (i, t) => TH_E + P[i].w * (t - TP(i)) + easeIn(i, t) * (wob(P[i], t) - wob(P[i], TP(i)));
+/* line the circle up with where the floats are when it starts, so each icon only needs a small nudge */
+const ARC = Math.atan2(...[Math.sin, Math.cos].map(f => P.reduce((a, q, i) => a + f(floatTh(i, T1) + i * TAU / N - q.jt - .05 * Math.sin(1.3 * T1 + q.rp)), 0)));
+/* where the photo, name and row slots are, in hero coordinates. Measured once when the intro starts (and on
+   resize), not every frame: reading layout each frame made phones stutter, and the photo's tilt and bob and the
+   name's zoom-in made the paths wobble. Sizes come from offsetWidth so transforms don't change them. */
+let G = null;
+const measure = () => {
+  const hr = hero.getBoundingClientRect(), wr = pfWrap.getBoundingClientRect(), tr = h1.getBoundingClientRect(), W = hero.clientWidth;
+  const pr = pfEl.offsetWidth / 2, px = wr.left + wr.width / 2 - hr.left, py = wr.top + wr.height / 2 - hr.top;
+  const tw = h1.offsetWidth, th = h1.offsetHeight, tcy = tr.top + tr.height / 2 - hr.top, top = py - pr, bot = tcy + th / 2;
+  G = {W, pr, px, py, cx: tr.left + tr.width / 2 - hr.left, cy: (top + bot) / 2,
+       rx: Math.max(S * 1.4, Math.min(Math.max(tw, pr * 2) / 2 + S * .6, W / 2 - S * .5)), ry: (bot - top) / 2 + S * .55,
+       slots: slots.map(el => { const r = el.getBoundingClientRect(); return {x: r.left + r.width / 2 - hr.left, y: r.top + r.height / 2 - hr.top}; })};
+};
+const geo = () => G;
+/* act 1: slide out from behind the photo at one spot, then ride the line round its front, facing you */
+const lineAt = (i, t, g) => {
+  const a = Math.max(0, t - BORN(i)), big = narrow.matches ? 1.05 : 1.2;
+  const rx = Math.min(g.pr + S * big * 1.2, g.W / 2 - S * big * .6), th = thOf(A_S + V_LINE * a), d = Math.sin(th);
+  /* low enough that the front of the loop passes just under the photo, never across it (Dec 10) */
+  const off = Math.max(S * .2, g.pr + S * big * .5 + 6 - rx * KY);
+  return {x: g.px + rx * Math.cos(th), y: g.py + off + rx * KY * d, s: big * (.8 + .2 * (d + 1) / 2), yaw: -14 * Math.cos(th), tilt: 0, roll: 0,
+          o: t < BORN(i) ? 0 : cl01(a / .35), z: d < 0 ? -1 : 3};
+};
+/* act 2: each icon's own slow, uneven float round the photo and name */
+const floatAt = (i, t, g, at) => {
+  const q = P[i], k = easeIn(i, t), th = at === undefined ? floatTh(i, t) : at, r = 1 + k * q.ra * Math.sin(q.rf * t + q.rp);
+  const d = mix(.2, Math.max(-1.15, Math.min(1.15, .65 * Math.sin(th + q.dd) + .5 * Math.sin(q.df * t + q.dp))), k);
+  return {x: g.cx + g.rx * r * Math.cos(th), y: g.cy + g.ry * r * Math.sin(th) + k * q.bob * Math.sin(1.7 * t + q.dp),
+          s: .8 * Math.exp(d * (narrow.matches ? .55 : .72)), yaw: k * 150 * Math.sin(.5 * t + q.dd), tilt: k * 12 * Math.sin(1.1 * t + q.rp),
+          roll: k * 8 * Math.sin(.9 * t + q.dd), o: d < 0 ? 1 - .45 * Math.min(1, -d) : 1, z: d < -.05 ? -1 : 3};
+};
+/* act 3: a loose circle round the photo; it turns at the float's pace, speeds up, holds, then slows right down */
+const omega = t => t < UP0 ? W0 : t < UP1 ? mix(W0, WF, smoother((t - UP0) / (UP1 - UP0))) : t < DN0 ? WF : mix(WF, WE, smoother(cl01((t - DN0) / (DN1 - DN0))));
+let Th = ARC - W0 * T1, tTh = 0;                           /* set so the circle lines up with the floats at T1 */
+const spinTo = t => { while (tTh < t){ const h = Math.min(.01, t - tTh); Th += omega(tTh + h / 2) * h; tTh += h; } };
+const ringTh = (i, t) => Th - i * TAU / N + P[i].jt + .05 * Math.sin(1.3 * t + P[i].rp);
+const ringAt = (i, t, g, at) => {
+  const q = P[i], th = at === undefined ? ringTh(i, t) : at;
+  const R0 = Math.min(g.pr + S * 1.15, g.W / 2 - S * .55), rr = R0 * (1 + q.jr + .03 * Math.sin(2.1 * t + q.dp)), d = Math.sin(th);
+  /* dropped so its front passes under the photo (allowing for each icon's offsets), not over it */
+  const off = Math.max(S * .1, g.pr + 6 + S * .76 - R0 * .45);
+  return {x: g.px + rr * Math.cos(th), y: g.py + off + rr * .5 * d + S * (q.jy + .05 * Math.sin(1.6 * t + q.dd)),
+          s: (.78 + .32 * (d + 1) / 2) * (1 + q.js), yaw: -30 * Math.cos(th), tilt: 4 * Math.sin(1.4 * t + q.rp), roll: 3 * Math.sin(1.1 * t + q.dp),
+          o: 1 - .25 * (1 - (d + 1) / 2), z: d < 0 ? -1 : 3};
+};
+const blend = (a, b, w) => ({x: mix(a.x, b.x, w), y: mix(a.y, b.y, w), s: mix(a.s, b.s, w), yaw: mix(a.yaw, b.yaw, w),
+  tilt: mix(a.tilt, b.tilt, w), roll: mix(a.roll, b.roll, w), o: mix(a.o, b.o, w), z: w > .5 ? b.z : a.z});
+const slotAt = (i, g) => { const r = g.slots[i]; return {x: r.x, y: r.y, s: 1, yaw: 0, tilt: 0, roll: 0, o: 1, z: 3}; };
+/* leaving the line: the icon takes on the float's motion, plus an offset from where it left the line that fades
+   out. The offset also carries the line's speed and direction for a moment, so there's no jolt at the hand-off. */
+const PROPS = ["x", "y", "s", "yaw", "tilt", "roll", "o"];
+const peel = (i, t, g, F, wl) => {
+  if (wl <= 0) return lineAt(i, t, g);
+  const T = TP(i), h = .02, L = lineAt(i, T, g), L1 = lineAt(i, T - h, g), F0 = floatAt(i, T, g), F1 = floatAt(i, T - h, g);
+  const k = 1 - wl, u = t - T, kv = u * Math.exp(-u / .3), o = {z: wl > .5 ? F.z : L.z};
+  PROPS.forEach(n => { o[n] = F[n] + (L[n] - F0[n]) * k + ((L[n] - L1[n]) - (F0[n] - F1[n])) / h * kv; });
+  return o;
+};
+const JK = [];
+const stateAt = (i, t, g) => {
+  const wl = smoother(cl01((t - TP(i)) / FREE)), wj = smoother(cl01((t - T1 - JS * i) / JN));
+  let p;
+  if (wj <= 0) p = peel(i, t, g, floatAt(i, t, g), wl);
+  else {
+    /* joining: slide round to its place on the circle (shortest way), spiralling in, instead of cutting across */
+    const dt = ringTh(i, t) - floatTh(i, t);
+    if (JK[i] === undefined) JK[i] = Math.atan2(Math.sin(dt), Math.cos(dt)) - dt;
+    const at = floatTh(i, t) + wj * (dt + JK[i]);
+    p = blend(peel(i, t, g, floatAt(i, t, g, at), wl), ringAt(i, t, g, at), wj);
+  }
+  const w = smoother(cl01((t - L0 - LS * i) / LD));
+  p = blend(p, slotAt(i, g), w); p.z = w > .25 ? 3 : p.z; p.done = w >= 1;
+  /* an icon is never in front of the photo while it touches it: it goes behind instead. The check uses the icon's
+     whole size (plus the photo's 8px bob), so it only ever switches sides out past the photo's edge: no pop. */
+  const dx = p.x - g.px, dy = p.y - g.py, reach = g.pr + 8 + S * p.s * .7;
+  if (p.z > 0 && dx * dx + dy * dy < reach * reach) p.z = -1;
+  return p;
+};
+const draw = (el, p) => {
+  el.style.transform = `translate3d(${(p.x - S / 2).toFixed(1)}px,${(p.y - S / 2).toFixed(1)}px,0) scale(${p.s.toFixed(3)}) perspective(700px) rotateX(${p.tilt.toFixed(1)}deg) rotateY(${p.yaw.toFixed(1)}deg) rotateZ(${p.roll.toFixed(1)}deg)`;
+  /* only touch the styles that changed: every change makes the browser redo the tile's layers */
+  const o = p.o.toFixed(2), c = Math.abs(Math.cos(p.yaw * Math.PI / 180) * Math.cos(p.tilt * Math.PI / 180)), sh = (.6 * (1 - c)).toFixed(2);
+  if (el._o !== o){ el._o = o; el.style.setProperty("--o", o); }
+  if (el._sh !== sh){ el._sh = sh; el.style.setProperty("--sh", sh); }
+  if (el._z !== p.z){ el._z = p.z; el.style.zIndex = p.z; }
+};
+
+const skipEvents = ["wheel", "touchstart", "keydown", "pointerdown"];
+const skip = () => { if (phase === "fly") wantSkip = true; };
+function finish(){
+  if (phase === "done") return;
+  phase = "done";
+  if (silk.end === null) silk.end = performance.now();
+  words.forEach(a => { try { a.finish(); a.cancel(); } catch (e) {} });
+  document.documentElement.classList.remove("intro");
+  slots.forEach(el => el && el.classList.add("now"));
+  rib.classList.add("on");
+  fly.forEach(el => el.remove());
+  skipEvents.forEach(ev => removeEventListener(ev, skip));
+}
+
+let last = 0;
+function tick(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (phase === "fly" || phase === "settle"){
+    /* the intro's own clock: a long hiccup (the phone busy loading) pauses the intro instead of skipping part of it */
+    tI += Math.min(.1, Math.max(0, (now - lastI) / 1000)) * SPEED; lastI = now;
+    const t = tI, g = geo();
+    spinTo(t);
+    if (phase === "fly" && (t >= L0 || wantSkip)){
+      if (wantSkip){ L0 = t; LD = 1.1 * SPEED; LS = .06 * SPEED;   /* the skip landing keeps its real-time speed */ words.forEach(a => { try { a.finish(); } catch (e) {} }); }
+      phase = "settle"; silk.end = now;
+    }
+    let all = true;
+    fly.forEach((el, i) => { const p = stateAt(i, t, g); if (!p.done) all = false; draw(el, p); });
+    if (phase === "settle" && all) finish();
+  }
+  /* the row drifts left slowly, easing in after the icons land, easing out when paused */
+  const target = (phase === "done" && !hold && !focus && !reduce) ? (narrow.matches ? 16 : 22) : 0;
+  v += (target - v) * Math.min(1, dt * 1.2);
+  if (v > .01){ x -= v * dt; place(); }
+  if (phase === "fly" || phase === "settle" || visible) requestAnimationFrame(tick); else running = false;
+}
+const run = () => { if (running) return; running = true; last = performance.now(); requestAnimationFrame(tick); };
+new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) run(); }).observe(rib);
+addEventListener("resize", () => { if (phase === "done"){ build(); place(); } else if (G) measure(); });
+
+/* plays every time the page loads; skipped when Reduce Motion is on or the page opens scrolled down */
+if (skipIntro) finish();
+else {
+  PROJECTS.forEach(p => {
+    const el = document.createElement("div"), im = `<img src="${esc(p.icon)}" alt="" draggable="false">`;
+    /* edge slices (nine; six on phones, to keep it smooth): lighter near the faces and darker in the middle, so the edge reads as rounded */
+    const ns = narrow.matches ? 6 : 9, ed = Array.from({length: ns}, (_, j) => { const k = -.46 + .92 * j / (ns - 1); return `<i class="ed" style="--k:${k.toFixed(3)};--l:${Math.round(58 - 26 * (1 - Math.abs(k) * 2))}%"></i>`; }).join("");
+    el.className = "fly"; el.innerHTML = `<div class="bk">${im}</div>${ed}<div class="fc">${im}</div>`;
+    el.style.setProperty("--o", 0); swirl.appendChild(el); fly.push(el);
+  });
+  /* wait until the page is really ready before starting, so a phone never misses the start: the photo and icons
+     loaded and decoded, fonts in, the tab visible, and two frames painted. Gives up waiting after 3.5s. */
+  const imgs = [$("#pfimg"), ...fly.map(el => el.querySelector(".fc img"))].filter(Boolean);
+  const ready = Promise.all(imgs.map(im => (im.complete ? Promise.resolve() : new Promise(r => { im.addEventListener("load", r, {once: true}); im.addEventListener("error", r, {once: true}); }))
+    .then(() => im.decode ? im.decode().catch(() => {}) : 0)).concat(document.fonts ? document.fonts.ready : []));
+  const shown = () => document.visibilityState === "visible" ? Promise.resolve() : new Promise(r => document.addEventListener("visibilitychange", function f(){ if (document.visibilityState === "visible"){ document.removeEventListener("visibilitychange", f); r(); } }));
+  let begun = false;
+  const begin = () => {
+    if (begun || phase !== "wait") return; begun = true;
+    if (scrollY > innerHeight * .4){ finish(); return; }
+    measure();
+    phase = "fly"; skipEvents.forEach(ev => addEventListener(ev, skip, {passive: true}));
+    tI = 0; lastI = performance.now(); silk.start = lastI;
+    /* the name and one-liner come into focus while the icons swirl (blur on computers; a plain fade and zoom on
+       phones, where an animated blur on big text is slow) */
+    const touch = matchMedia("(hover: none), (max-width: 820px)").matches;
+    const into = touch ? [{opacity: 0, transform: "translateY(8px) scale(.97)"}, {opacity: 1, transform: "none"}]
+                       : [{opacity: 0, filter: "blur(18px)", transform: "scale(.96)"}, {opacity: 1, filter: "blur(0px)", transform: "none"}];
+    const ms = v => Math.round(v / SPEED);
+    words = [h1.animate(into, {duration: ms(1800), delay: ms(1300), easing: "cubic-bezier(.2,.7,.2,1)", fill: "both"}),
+             lede.animate(into, {duration: ms(1600), delay: ms(2000), easing: "cubic-bezier(.2,.7,.2,1)", fill: "both"})];
+    document.documentElement.classList.remove("intro");
+    /* the photo glows as the icons come out of it */
+    const gl = document.createElement("div"); gl.className = "pglow"; gl.setAttribute("aria-hidden", "true"); pfWrap.prepend(gl);
+    const ga = gl.animate([{opacity: 0, transform: "scale(.85)"}, {opacity: 1, transform: "scale(1)", offset: .3}, {opacity: 0, transform: "scale(1.06)"}],
+                          {duration: ms((BORN(N - 1) + 1.4) * 1000), delay: ms(150), easing: "ease-out"});
+    ga.onfinish = () => gl.remove();
+    /* the titanium swings harder while the intro plays */
+    const dr = $("#drift");
+    try { dr.animate([{rotate: "-11deg", scale: "1.22", translate: "-4% 3%"}, {rotate: "0deg", scale: "1", translate: "0 0"}], {duration: ms((L0 + LS * (N - 1) + LD) * 1000), easing: "cubic-bezier(.2,.7,.2,1)"}); } catch (e) {}
+    run();
+  };
+  const go = () => requestAnimationFrame(() => requestAnimationFrame(begin));
+  Promise.race([ready.then(shown), new Promise(r => setTimeout(r, 3500)).then(shown)]).then(go);
+}
+}
+}
+</script>
+</body>
+</html>
