@@ -7,7 +7,9 @@
 <meta name="claude:search" content="A personal portfolio site showcasing apps, tools and games built with AI. On load, app icons flow out of the profile photo in a neat line, float around the photo and name in 3D, then spin in a loose ring before settling into a row; tap a drifting icon row or scroll to swipe through each project's screen recordings. Dark titanium background with slowly flowing silky light and frosted liquid-glass panels, like an Apple product page.">
 <meta name="description" content="Nathan's Portfolio of apps, games and tools built with AI.">
 <meta name="theme-color" content="#0b0d12">
-<script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("intro")}catch(e){}</script>
+<script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("intro")}catch(e){}
+/* Dec 11 safety net: if the page script ever breaks, show everything instead of a blank page */
+addEventListener("error",function(e){if(!e.filename||e.filename.indexOf(location.host)>-1)document.documentElement.classList.remove("js","intro")});</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -159,6 +161,10 @@ html.intro .hero h1.rv,html.intro .hero .lede.rv{opacity:0}
 @media (hover:none),(max-width:820px){
   h1{animation:none;background-position:35% 0}
   .glass{-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+  /* Dec 11: iPhone Safari went blank while scrolling. ~70 blurred glass pieces (cards inside the tilted
+     stacks, the always-moving icon row) ran it out of graphics memory. Only the nav pill blurs on phones;
+     the rest keeps the same glass gradient over a frosted slate fill. Don't add blur back here. */
+  .glass:not(.top){-webkit-backdrop-filter:none;backdrop-filter:none;background-color:rgba(30,35,48,.62)}
 }
 .rb-i:hover{transform:translateY(-3px) scale(1.06)}
 .ribbon .rb-i{box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.07),0 8px 18px rgba(0,0,0,.35)}
@@ -333,7 +339,7 @@ function slideHTML(src, i, p){
   } else {
     const s = esc(src);
     inner = /\.(mp4|webm|mov)$/i.test(src)
-      ? `<video src="${s}" poster="${esc(src.replace(/\.\w+$/, ".jpg"))}" muted loop playsinline preload="metadata" aria-label="${esc(p.name)} demo"></video>`
+      ? `<video src="${s}" poster="${esc(src.replace(/\.\w+$/, ".jpg"))}" muted loop playsinline preload="none" aria-label="${esc(p.name)} demo"></video>`
       : `<img src="${s}" alt="${esc(p.name)} screenshot ${i+1}" decoding="async" draggable="false">`;
   }
   return `<div class="card glass sheen" data-i="${i}"><div class="screen">${inner}</div></div>`;
@@ -478,8 +484,16 @@ $$(".media").forEach(m => {
 narrow.addEventListener("change", () => decks.forEach(d => d.lay()));
 
 /* reveal on scroll, videos play only when on screen */
-const show = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("in"); show.unobserve(e.target); } }), {threshold:.15, rootMargin:"0px 0px -5% 0px"});
+const touchUI = matchMedia("(hover:none),(max-width:820px)").matches;
+const reveal = el => { el.classList.add("in"); show.unobserve(el); };
+const show = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) reveal(e.target); }),
+  touchUI ? {threshold:0, rootMargin:"0px 0px 15% 0px"} : {threshold:.15, rootMargin:"0px 0px -5% 0px"});
 $$(".rv").forEach(el => show.observe(el));
+/* Dec 11 safety net: when scrolling stops, anything on screen (or above it) that hasn't appeared yet appears */
+let revT;
+const sweepReveal = () => $$(".rv:not(.in)").forEach(el => { if (el.getBoundingClientRect().top < innerHeight * 1.1) reveal(el); });
+addEventListener("scroll", () => { clearTimeout(revT); revT = setTimeout(sweepReveal, 150); }, {passive:true});
+addEventListener("load", () => setTimeout(sweepReveal, 300));
 const vis = new IntersectionObserver(es => es.forEach(e => { const d = decks.find(x => x.deck === e.target); if (d) d.setSeen(e.isIntersecting); }), {threshold:.5});
 decks.forEach(d => vis.observe(d.deck));
 
@@ -579,10 +593,12 @@ void main(){
         const down = silk.end === null ? 1 : 1 - ease(cl01((now - silk.end) / 2200));
         return up * down;
       };
+      let scrolledAt = -1e9;
+      if (innerWidth <= 820 || matchMedia("(hover:none)").matches) addEventListener("scroll", () => scrolledAt = performance.now(), {passive:true});
       const frame = now => {
         const k = env(now), dt = Math.min(.05, (now - last) / 1000); last = now;
         T += dt * (.16 + 1.05 * k);
-        if (k > .001 || now - drawn > 33){   /* calm: about 30 frames a second is plenty */
+        if (k > .001 || (now - drawn > 33 && now - scrolledAt > 180)){   /* phones: hold still while scrolling */   /* calm: about 30 frames a second is plenty */
           gl.uniform2f(uR, cv.width, cv.height); gl.uniform1f(uT, T); gl.uniform1f(uI, .17 + .5 * k);
           gl.drawArrays(gl.TRIANGLES, 0, 3); drawn = now;
         }
