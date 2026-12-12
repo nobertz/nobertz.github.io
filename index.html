@@ -107,7 +107,10 @@ h3{margin:0 0 16px;font-size:clamp(32px,3.8vw,46px);line-height:1.05;letter-spac
 .deck.page .screen{border-radius:15px}
 .screen::after{content:"";position:absolute;inset:0;background:#05070b;opacity:var(--dim,0);transition:opacity .75s;pointer-events:none}
 .screen img,.screen video{width:100%;height:100%;object-fit:cover;pointer-events:none}
-.card.lb .screen{background:#000}.card.lb .screen img,.card.lb .screen video{object-fit:contain}
+.card.lb .screen{background:#000}
+/* Dec 11: the still frame sits on top of each video until it's actually playing, so iPhone never shows a
+   black box while a video loads (videos are preload="none"). It also gives the card its shape before playing. */
+.screen .vp{position:absolute;inset:0;z-index:1;transition:opacity .3s}.screen .vp.gone{opacity:0}.card.lb .screen img,.card.lb .screen video{object-fit:contain}
 
 .ph-slot{display:grid;justify-items:center;gap:12px;color:var(--mute);font-size:14px;text-align:center;padding:16px}
 .ph-slot span:first-child{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;border:1px solid var(--line);background:rgba(255,255,255,.05)}
@@ -347,7 +350,7 @@ function slideHTML(src, i, p){
   } else {
     const s = esc(src);
     inner = /\.(mp4|webm|mov)$/i.test(src)
-      ? `<video src="${s}" poster="${esc(src.replace(/\.\w+$/, ".jpg"))}" muted loop playsinline preload="none" aria-label="${esc(p.name)} demo"></video>`
+      ? `<img class="vp" src="${esc(src.replace(/\.\w+$/, ".jpg"))}" alt="" decoding="async" draggable="false"><video src="${s}" poster="${esc(src.replace(/\.\w+$/, ".jpg"))}" muted loop playsinline preload="none" aria-label="${esc(p.name)} demo"></video>`
       : `<img src="${s}" alt="${esc(p.name)} screenshot ${i+1}" decoding="async" draggable="false">`;
   }
   return `<div class="card glass sheen" data-i="${i}"><div class="screen">${inner}</div></div>`;
@@ -409,7 +412,12 @@ const fit = el => {
 };
 addEventListener("resize", () => { fitted.forEach(fit); decks.forEach(d => d.lay()); });
 $$(".screen img").forEach(im => im.complete ? fit(im) : im.addEventListener("load", () => fit(im), {once:true}));
-$$(".screen video").forEach(v => v.addEventListener("loadedmetadata", () => fit(v), {once:true}));
+$$(".screen video").forEach(v => {
+  v.addEventListener("loadedmetadata", () => fit(v), {once:true});
+  /* hide the still frame only once real frames are showing */
+  const vp = v.previousElementSibling;
+  if (vp && vp.classList.contains("vp")) v.addEventListener("timeupdate", function once(){ if (v.currentTime > 0){ vp.classList.add("gone"); v.removeEventListener("timeupdate", once); } });
+});
 /* missing images become blank placeholders */
 $$(".ico img").forEach(im => im.addEventListener("error", () => im.remove(), {once:true}));
 const pfimg = $("#pfimg"), pf = $("#pf");
