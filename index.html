@@ -165,6 +165,14 @@ html.intro .hero h1.rv,html.intro .hero .lede.rv{opacity:0}
      stacks, the always-moving icon row) ran it out of graphics memory. Only the nav pill blurs on phones;
      the rest keeps the same glass gradient over a frosted slate fill. Don't add blur back here. */
   .glass:not(.top){-webkit-backdrop-filter:none;backdrop-filter:none;background-color:rgba(30,35,48,.62)}
+  /* Dec 11 (2nd fix): still buggy on iPhone: a panel would show with no words beside it, and the background
+     line jumped while scrolling. On phones nothing waits for scroll any more: every section is simply there
+     (no fade/rise-in), no sheen sweep, no light band, and the titanium doesn't move with scrolling. The
+     background is sized to the full screen height so Safari's toolbar showing/hiding doesn't resize it. */
+  .js .rv:not(h1):not(.lede){opacity:1;transform:none;transition:none}
+  .sheen::after{display:none}
+  .sweep{display:none}
+  .bg{bottom:auto;height:100vh;height:100lvh}
 }
 .rb-i:hover{transform:translateY(-3px) scale(1.06)}
 .ribbon .rb-i{box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.07),0 8px 18px rgba(0,0,0,.35)}
@@ -529,8 +537,11 @@ if (!reduce){
     drift.style.transform = `translate3d(0,${(-p * 8).toFixed(2)}%,0)`;
     ticking = false;
   };
-  addEventListener("scroll", () => { if (!ticking){ ticking = true; requestAnimationFrame(onScroll); } }, {passive:true});
-  onScroll();
+  /* phones: the background stays put while scrolling (Dec 11) */
+  if (!matchMedia("(hover:none),(max-width:820px)").matches){
+    addEventListener("scroll", () => { if (!ticking){ ticking = true; requestAnimationFrame(onScroll); } }, {passive:true});
+    onScroll();
+  }
 }
 /* ===== Intro (Dec 10, v2): the app icons grow out of the profile photo, circle the photo and name in 3D
    (glass backs show as they pass behind), the name blurs into focus, then the icons settle into the
@@ -583,7 +594,7 @@ void main(){
       const loc = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
       const uR = gl.getUniformLocation(pr, "R"), uT = gl.getUniformLocation(pr, "T"), uI = gl.getUniformLocation(pr, "I");
       const size = () => {
-        const f = innerWidth <= 820 ? .38 : .5, w = Math.round(innerWidth * f), h = Math.round(innerHeight * f);
+        const f = innerWidth <= 820 ? .38 : .5, w = Math.round((cv.clientWidth || innerWidth) * f), h = Math.round((cv.clientHeight || innerHeight) * f);
         if (Math.abs(w - cv.width) > 2 || Math.abs(h - cv.height) > 40){ cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
       };
       size(); addEventListener("resize", size);
