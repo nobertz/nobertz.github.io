@@ -56,7 +56,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--ice);outline-offset
 .hero{min-height:min(100svh,940px);display:grid;place-items:center;text-align:center;padding-top:120px}
 .hero .wrap{display:flex;flex-direction:column;align-items:center;gap:26px;width:100%}
 .pf-wrap{perspective:900px}
-.pf{width:clamp(140px,18vw,184px);aspect-ratio:1;border-radius:50%;padding:8px;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+/* Dec 11: explicit equal width/height (no aspect-ratio): iPhone Safari drew the photo as an oval */
+.pf{--pfs:clamp(140px,18vw,184px);width:var(--pfs);height:var(--pfs);min-width:var(--pfs);min-height:var(--pfs);flex:none;box-sizing:border-box;border-radius:50%;padding:8px;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 .pf .ph{position:relative;isolation:isolate;width:100%;height:100%;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#3a4357,#151a25 70%)}
 .pf img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover}
 .pf .ini{font-size:clamp(40px,5vw,54px);font-weight:600;letter-spacing:-.03em;color:rgba(255,255,255,.75)}
@@ -107,7 +108,7 @@ h3{margin:0 0 16px;font-size:clamp(32px,3.8vw,46px);line-height:1.05;letter-spac
 .deck.page .screen{border-radius:15px}
 .screen::after{content:"";position:absolute;inset:0;background:#05070b;opacity:var(--dim,0);transition:opacity .75s;pointer-events:none}
 .screen img,.screen video{width:100%;height:100%;object-fit:cover;pointer-events:none}
-.card.lb .screen{background:#000}
+.card.lb .screen{background:#000}.card.lb .screen img,.card.lb .screen video{object-fit:contain}
 /* Dec 11: the still frame sits on top of each video until it's actually playing, so iPhone never shows a
    black box while a video loads (videos are preload="none"). It also gives the card its shape before playing. */
 .screen .vp{position:absolute;inset:0;z-index:1;transition:opacity .3s}.screen .vp.gone{opacity:0}
